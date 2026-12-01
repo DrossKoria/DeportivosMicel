@@ -114,7 +114,7 @@ function tarjeta_inicio(array $p, string $ruta_raiz): void {
                 <a href="<?php echo count($en_oferta) ? 'catalogo.php?ofertas=1' : 'catalogo.php'; ?>" class="boton-hero bg-primary-fixed text-[#0b1120] px-8 py-4 rounded font-bold uppercase tracking-wider hover:bg-white transition-colors duration-300 text-center">
                     <?php echo count($en_oferta) ? 'Ver ofertas' : 'Ver catálogo'; ?>
                 </a>
-                <a href="../rastreo.php" class="border-2 border-white/30 text-white px-8 py-4 rounded font-bold uppercase tracking-wider hover:border-primary-fixed hover:text-primary-fixed transition-colors duration-300 text-center">
+                <a href="rastreo.php" class="border-2 border-white/30 text-white px-8 py-4 rounded font-bold uppercase tracking-wider hover:border-primary-fixed hover:text-primary-fixed transition-colors duration-300 text-center">
                     Rastrear mi pedido
                 </a>
             </div>
@@ -142,11 +142,11 @@ function tarjeta_inicio(array $p, string $ruta_raiz): void {
             <span class="material-symbols-outlined text-primary text-3xl" data-icon="inventory_2">inventory_2</span>
             <span class="text-sm font-bold text-on-surface">Catálogo</span>
         </a>
-        <a href="../pedidos.php" class="glass-card rounded-xl p-4 flex flex-col items-center gap-2 text-center hover:border-primary/60 transition-colors">
+        <a href="pedidos.php" class="glass-card rounded-xl p-4 flex flex-col items-center gap-2 text-center hover:border-primary/60 transition-colors">
             <span class="material-symbols-outlined text-primary text-3xl" data-icon="dashboard_customize">dashboard_customize</span>
             <span class="text-sm font-bold text-on-surface">Personalizar y pedir</span>
         </a>
-        <a href="../rastreo.php" class="glass-card rounded-xl p-4 flex flex-col items-center gap-2 text-center hover:border-primary/60 transition-colors">
+        <a href="rastreo.php" class="glass-card rounded-xl p-4 flex flex-col items-center gap-2 text-center hover:border-primary/60 transition-colors">
             <span class="material-symbols-outlined text-primary text-3xl" data-icon="local_shipping">local_shipping</span>
             <span class="text-sm font-bold text-on-surface">Rastreo</span>
         </a>

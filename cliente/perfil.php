@@ -58,11 +58,11 @@ $cuenta = $stmt->get_result()->fetch_assoc();
             <span class="material-symbols-outlined text-primary text-2xl block mb-1" data-icon="dashboard_customize">dashboard_customize</span>
             <span class="text-sm font-bold text-on-surface">Mis compras</span>
         </a>
-        <a href="../rastreo.php" class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 text-center hover:border-primary transition-colors">
+        <a href="rastreo.php" class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 text-center hover:border-primary transition-colors">
             <span class="material-symbols-outlined text-primary text-2xl block mb-1" data-icon="local_shipping">local_shipping</span>
             <span class="text-sm font-bold text-on-surface">Rastreo</span>
         </a>
-        <a href="../pagos.php" class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 text-center hover:border-primary transition-colors">
+        <a href="pagos.php" class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 text-center hover:border-primary transition-colors">
             <span class="material-symbols-outlined text-primary text-2xl block mb-1" data-icon="payments">payments</span>
             <span class="text-sm font-bold text-on-surface">Mis pagos</span>
         </a>
