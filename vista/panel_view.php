@@ -35,8 +35,8 @@ require __DIR__ . '/layout_top.php';
             <?php endif; ?>
 
             <?php require_once __DIR__ . '/../modelo/contacto.php';
-            $procs = es_administrador() ? db_procedimientos_instalados($conn) : DB_PROCEDIMIENTOS_ESPERADOS;
-            if ($procs < DB_PROCEDIMIENTOS_ESPERADOS): // sin ellos la tienda usa el modo compatibilidad (mismo SQL desde PHP) ?>
+            // Solo avisa si faltan por olvido; con DB_PROCEDIMIENTOS=no o en TiDB es a proposito.
+            if (es_administrador() && db_avisar_sin_procedimientos($conn)): $procs = db_procedimientos_instalados($conn); // sin ellos la tienda usa el modo compatibilidad (mismo SQL desde PHP) ?>
             <div role="status" class="mb-4 flex items-start gap-3 rounded-xl border border-secondary/40 bg-secondary-container/40 px-4 py-3 text-sm text-on-surface">
                 <span class="material-symbols-outlined text-secondary" aria-hidden="true">database</span>
                 <p><b>Modo compatibilidad:</b> la base de datos no tiene los procedimientos almacenados (hay <?php echo (int)$procs; ?> de <?php echo DB_PROCEDIMIENTOS_ESPERADOS; ?>).

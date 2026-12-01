@@ -83,14 +83,33 @@ const DB_PROCEDIMIENTOS_ESPERADOS = 30;
  * DB_PROCEDIMIENTOS en .env: "si" los exige, "no" usa siempre PHP; vacio (lo normal) = automatico:
  * si la base tiene los 30 procedimientos se usan, si no (por ejemplo TiDB Cloud) se usa PHP.
  */
+/** El modo que pide DB_PROCEDIMIENTOS: 'si', 'no' o 'auto' (vacio u otro valor). */
+function db_usa_procedimientos_modo(): string {
+    $modo = strtolower(trim((string)env('DB_PROCEDIMIENTOS', '')));
+    if (in_array($modo, ['si', 'sí', 'true', '1'], true)) { return 'si'; }
+    if (in_array($modo, ['no', 'false', '0', 'php'], true)) { return 'no'; }
+    return 'auto';
+}
+
+// TiDB Cloud no admite procedimientos: su version dice "...-TiDB-v..." (se lee sin hacer consultas).
+function db_es_tidb(mysqli $c): bool {
+    return stripos((string)$c->server_info, 'tidb') !== false;
+}
+
+// Falso cuando el modo compatibilidad es a proposito (DB_PROCEDIMIENTOS=no o base TiDB): no hay nada que avisar.
+function db_avisar_sin_procedimientos(mysqli $c): bool {
+    return db_usa_procedimientos_modo() !== 'no' && !db_es_tidb($c)
+        && db_procedimientos_instalados($c) < DB_PROCEDIMIENTOS_ESPERADOS;
+}
+
 function db_usa_procedimientos(mysqli $c): bool {
     static $cache = [];
     $k = spl_object_id($c);
     if (!isset($cache[$k])) {
-        $modo = strtolower(trim((string)env('DB_PROCEDIMIENTOS', '')));
-        if (in_array($modo, ['si', 'sí', 'true', '1'], true)) {
+        $modo = db_usa_procedimientos_modo();
+        if ($modo === 'si') {
             $cache[$k] = true;
-        } elseif (in_array($modo, ['no', 'false', '0', 'php'], true)) {
+        } elseif ($modo === 'no' || db_es_tidb($c)) {
             $cache[$k] = false;
         } else {
             $cache[$k] = db_procedimientos_instalados($c) >= DB_PROCEDIMIENTOS_ESPERADOS;
