@@ -167,18 +167,18 @@ require_once "layout_top.php";
     </div>
 
     <?php if (es_administrador()): ?>
-    <!-- Correo: diagnostico de Gmail -->
+    <!-- Correo: diagnostico del SMTP (Gmail, Brevo o el del hosting) -->
     <div id="tab-correo" class="tab-panel hidden">
         <div class="bg-surface-container-lowest border border-surface-variant rounded-xl shadow-sm p-6 max-w-2xl flex flex-col gap-4">
             <div>
-                <h2 class="font-bold text-on-surface">Envío de correos (Gmail)</h2>
+                <h2 class="font-bold text-on-surface">Envío de correos (<?php echo htmlspecialchars(correo_servicio()); ?>)</h2>
                 <p class="text-sm text-on-surface-variant mt-1">Cuenta: <span class="font-medium text-on-surface"><?php echo htmlspecialchars(SMTP_USER ?: 'sin configurar'); ?></span> · <?php echo htmlspecialchars(SMTP_HOST . ':' . SMTP_PORT); ?>.
-                    Si los correos dejan de llegar, prueba aquí antes de cambiar la clave: te dice qué respondió Gmail y si cambiar la clave sirve o no.</p>
+                    Si los correos dejan de llegar, prueba aquí antes de cambiar la clave: te dice qué respondió el servidor de correo y si cambiar la clave sirve o no.</p>
             </div>
             <form method="POST"><?php echo csrf_campo(); ?>
                 <button type="submit" name="btnprobar_correo" value="1" class="px-4 py-2 rounded-lg text-sm font-bold bg-primary text-on-primary hover:bg-surface-tint inline-flex items-center gap-2">
                     <span class="material-symbols-outlined text-lg">outgoing_mail</span> Probar conexión del correo</button>
-                <span class="text-xs text-on-surface-variant ml-2">Inicia sesión en Gmail sin enviar ningún correo.</span>
+                <span class="text-xs text-on-surface-variant ml-2">Inicia sesión en <?php echo htmlspecialchars(correo_servicio()); ?> sin enviar ningún correo.</span>
             </form>
             <?php if ($prueba_correo):
                 [$titulo, $que_hacer, $cambiar] = $prueba_correo['ok'] ? ['', '', false] : correo_explicar_error($prueba_correo['detalle']); ?>

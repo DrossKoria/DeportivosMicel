@@ -1,6 +1,6 @@
 <?php
 // modelo/correo_diagnostico.php
-// Configura el envio SMTP, guarda la respuesta exacta de Gmail cuando un correo falla y la explica en
+// Configura el envio SMTP (Gmail, Brevo o el del hosting), guarda la respuesta exacta del servidor cuando un correo falla y la explica en
 // Configuracion -> Correo. Vive en modelo/ (no en config/) para que funcione aunque conserves un
 // config/correo.php de una version anterior: de config/ solo se usan las constantes SMTP_*.
 require_once __DIR__ . '/../config/correo.php';
@@ -47,6 +47,16 @@ function correo_es_gmail(): bool {
     return (bool)preg_match('/(gmail|google)/i', (string)SMTP_HOST);
 }
 
+/** true si el .env usa el relay de Brevo (smtp-relay.brevo.com); es el que sirve en Render gratis, por el puerto 2525. */
+function correo_es_brevo(): bool {
+    return (bool)preg_match('/(brevo|sendinblue)/i', (string)SMTP_HOST);
+}
+
+/** Nombre del servicio para los mensajes: "Gmail", "Brevo" o el host configurado. */
+function correo_servicio(): string {
+    return correo_es_gmail() ? 'Gmail' : (correo_es_brevo() ? 'Brevo' : (string)SMTP_HOST);
+}
+
 /**
  * Problemas del archivo .env que hacen fallar el correo SIN que Gmail llegue a responder (por eso el error de
  * PHPMailer no los explica). Devuelve el texto para el administrador, o null si la configuracion se ve bien.
@@ -65,12 +75,28 @@ function correo_problema_configuracion(): ?string {
     if (SMTP_USER === '') {
         return 'Falta SMTP_USER en el archivo .env (el correo de Gmail que envía, por ejemplo tienda@gmail.com).';
     }
+    if (correo_es_brevo() && stripos((string)SMTP_USER, 'smtp-relay') !== false) {
+        return 'SMTP_USER tiene la dirección del servidor de Brevo. Ahí va tu login SMTP de Brevo (SMTP & API -> SMTP), '
+             . 'que se ve como 9a1b2c001@smtp-brevo.com; el servidor va en SMTP_HOST.';
+    }
     if (stripos(SMTP_USER, 'tu_correo@') === 0 || !filter_var(SMTP_USER, FILTER_VALIDATE_EMAIL)) {
-        return 'SMTP_USER del .env no es un correo válido ("' . SMTP_USER . '"). Escribe el Gmail real que envía los correos.';
+        return 'SMTP_USER no es un correo válido ("' . SMTP_USER . '"). Escribe el usuario SMTP real (con Gmail, el Gmail que envía; con Brevo, el login SMTP).';
     }
     $clave = correo_clave_limpia();
     if ($clave === '') {
         return 'Falta SMTP_PASS en el archivo .env (la contraseña de aplicación de 16 letras).';
+    }
+    if (correo_es_brevo()) {
+        if (SMTP_FROM === '' || SMTP_FROM === SMTP_USER || stripos((string)SMTP_FROM, '@smtp-brevo.com') !== false) {
+            return 'Falta SMTP_FROM: con Brevo el remitente no puede ser el login SMTP. Escribe en SMTP_FROM el correo de la tienda '
+                 . 'que verificaste en Brevo (Remitentes / Senders).';
+        }
+        if (!filter_var(SMTP_FROM, FILTER_VALIDATE_EMAIL)) {
+            return 'SMTP_FROM no es un correo válido ("' . SMTP_FROM . '").';
+        }
+        if (stripos($clave, 'xkeysib-') === 0) {
+            return 'SMTP_PASS tiene una API key de Brevo (empieza por xkeysib-). Para SMTP va la SMTP key (SMTP & API -> SMTP -> Generar clave SMTP).';
+        }
     }
     if (correo_es_gmail() && (strlen($clave) !== 16 || !ctype_alpha($clave))) {
         return 'SMTP_PASS no parece una contraseña de aplicación de Google: esas tienen exactamente 16 letras (sin números). '
@@ -92,37 +118,67 @@ function correo_detalle_error(PHPMailer $mail, array $respuestas, ?Throwable $e 
  */
 function correo_explicar_error(string $detalle): array {
     $d = strtolower($detalle);
-    if (preg_match('/archivo \.env|smtp_user|smtp_pass/', $d)) {
-        return ['Falta configurar el correo en el archivo .env',
-            'Corrige lo que dice el detalle y vuelve a probar con este mismo botón. No hace falta reiniciar XAMPP: la tienda lee el .env en cada página.', false];
+    $srv = correo_servicio();
+    if (preg_match('/archivo \.env|smtp_user|smtp_pass|smtp_from/', $d)) {
+        return ['Falta configurar el correo en el archivo .env (o en las variables de Render)',
+            'Corrige lo que dice el detalle (en el .env, o en Environment si la tienda está en Render) y vuelve a probar con este mismo botón.', false];
+    }
+    if (correo_es_brevo()) {
+        if (preg_match('/\b525\b|unauthori[sz]ed ip/', $d)) {
+            return ['Brevo bloqueó la IP del servidor',
+                'Tu cuenta de Brevo solo acepta IPs autorizadas y la del servidor no está (en Render cambia sola). En Brevo: Seguridad -> IPs autorizadas, '
+                . 'desactiva el bloqueo de IPs desconocidas o autoriza la IP que aparece en el correo de aviso de Brevo. Cambiar la clave NO sirve.', false];
+        }
+        if (preg_match('/\b535\b|5\.7\.8|authentication failed|could not authenticate/', $d)) {
+            return ['Brevo rechazó el login o la clave SMTP',
+                'SMTP_USER debe ser tu login SMTP (se ve como 9a1b2c001@smtp-brevo.com) y SMTP_PASS una SMTP key activa (no la contraseña de tu cuenta ni una API key). '
+                . 'Las encuentras en Brevo -> SMTP & API -> SMTP. Si borraste la clave en Brevo, genera otra.', true];
+        }
+        if (preg_match('/sender|not valid|permission to send|not allowed to send/', $d)) {
+            return ['Brevo no acepta ese remitente',
+                'El correo de SMTP_FROM debe estar verificado en Brevo (Remitentes / Senders: te llega un código a ese correo). '
+                . 'Con un remitente @gmail.com Brevo lo cambia por una dirección @brevosend.com al enviar; las respuestas de los clientes igual llegan a SMTP_FROM.', false];
+        }
+        if (preg_match('/could not connect|failed to connect|timed out|connection refused|getaddrinfo|network is unreachable|no route/', $d)) {
+            return ['No se pudo conectar con Brevo',
+                'El servidor no llega a ' . SMTP_HOST . ' por el puerto ' . SMTP_PORT . '. '
+                . (SMTP_PORT === 2525 ? 'Revisa que SMTP_HOST sea smtp-relay.brevo.com y que el servidor tenga internet (en tu PC, prueba otra red o el antivirus). '
+                                      : 'En Render gratis los puertos 25, 465 y 587 están bloqueados: usa SMTP_PORT=2525. ')
+                . 'Cambiar la clave NO sirve.', false];
+        }
     }
     if (preg_match('/\b534\b|5\.7\.9|application-specific password required/', $d)) {
         return ['Gmail exige una contraseña de aplicación',
             'SMTP_PASS tiene la contraseña normal de la cuenta, o se apagó la verificación en 2 pasos. Activa la verificación en 2 pasos, crea una contraseña de aplicación en myaccount.google.com/apppasswords y ponla en SMTP_PASS del .env.', true];
     }
     if (preg_match('/invalid address|\(from\)/', $d)) {
-        return ['Falta el correo que envía (SMTP_USER)',
-            'El archivo .env no tiene SMTP_USER, o la tienda no lo pudo leer. Escribe el Gmail real en SMTP_USER y guarda el .env en UTF-8.', false];
+        return ['Falta el correo que envía (SMTP_USER / SMTP_FROM)',
+            'La tienda no tiene un remitente válido. Escribe el correo que envía en SMTP_USER (y con Brevo, el remitente verificado en SMTP_FROM). Si usas .env, guárdalo en UTF-8.', false];
     }
     if (preg_match('/\b535\b|5\.7\.8|username and password not accepted|badcredentials|could not authenticate/', $d)) {
+        if (!correo_es_gmail()) {
+            return [$srv . ' rechazó el usuario o la contraseña',
+                'Revisa SMTP_USER y SMTP_PASS con los datos exactos que te da ' . $srv . ' para SMTP.', true];
+        }
         return ['Gmail rechazó el usuario o la contraseña de aplicación',
             'Revisa tres cosas: 1) que la contraseña de aplicación se haya creado con la MISMA cuenta que está en SMTP_USER; 2) que sea la más reciente (al cambiar la contraseña de Google se borran las anteriores); 3) que esté en SMTP_PASS del .env y guardaste el archivo. Google borra las contraseñas de aplicación cuando cambias la contraseña de tu cuenta de Google, cuando la recuperas, cuando apagas la verificación en 2 pasos o si alguien la elimina en myaccount.google.com/apppasswords. Crea una nueva y ponla en SMTP_PASS del .env. Para que no se repita: no cambies la contraseña de esa cuenta de Gmail, o usa una cuenta de Gmail solo para la tienda.', true];
     }
-    if (preg_match('/5\.4\.5|sending limit|limit exceeded|5\.4\.6/', $d)) {
-        return ['Se alcanzó el límite diario de envíos de Gmail',
-            'Una cuenta personal de Gmail puede enviar unos 500 correos al día. Se desbloquea sola en máximo 24 horas: cambiar la clave NO sirve. Si pasa seguido, usa un servicio de correo para tiendas (Brevo, Mailgun, Amazon SES) o el SMTP de tu hosting.', false];
+    if (preg_match('/5\.4\.5|sending limit|limit exceeded|5\.4\.6|quota/', $d)) {
+        return ['Se alcanzó el límite diario de envíos de ' . $srv,
+            (correo_es_brevo() ? 'El plan gratis de Brevo permite 300 correos al día.' : 'Una cuenta personal de Gmail puede enviar unos 500 correos al día.')
+            . ' Se desbloquea solo al día siguiente: cambiar la clave NO sirve.', false];
     }
     if (preg_match('/\b(421|450|451|454)\b|4\.7\.0|try again later|temporar/', $d)) {
-        return ['Gmail frenó la conexión por un rato',
-            'Es un bloqueo temporal (muchos intentos seguidos o actividad que Google vio rara). Espera unos minutos u horas y prueba de nuevo: cambiar la clave NO sirve. Si Google te mandó una alerta de seguridad a ese Gmail, ábrela y confirma que fuiste tú.', false];
+        return [$srv . ' frenó la conexión por un rato',
+            'Es un bloqueo temporal (muchos intentos seguidos o actividad rara). Espera unos minutos y prueba de nuevo: cambiar la clave NO sirve.', false];
     }
     if (preg_match('/certificate|ssl|tls|crypto|starttls/', $d)) {
-        return ['Falló la conexión cifrada con Gmail',
-            'El PHP de XAMPP no pudo verificar el certificado de Gmail (archivo cacert.pem viejo o mal configurado en php.ini) o un antivirus está revisando el correo saliente. Cambiar la clave NO sirve.', false];
+        return ['Falló la conexión cifrada con ' . $srv,
+            'PHP no pudo verificar el certificado del servidor de correo (archivo cacert.pem viejo o mal configurado en php.ini) o un antivirus está revisando el correo saliente. Cambiar la clave NO sirve.', false];
     }
     if (preg_match('/could not connect|failed to connect|timed out|connection refused|getaddrinfo|network is unreachable|no route/', $d)) {
-        return ['No se pudo conectar con smtp.gmail.com',
-            'El computador no tiene internet o algo bloquea el puerto ' . SMTP_PORT . ' (firewall de Windows, antivirus, o la red WiFi, por ejemplo la de una universidad). Prueba con otra red. Cambiar la clave NO sirve.', false];
+        return ['No se pudo conectar con ' . SMTP_HOST,
+            'El servidor no tiene internet o algo bloquea el puerto ' . SMTP_PORT . ' (firewall, antivirus, la red WiFi, o Render gratis, que bloquea 25, 465 y 587: ahí usa Brevo con el puerto 2525). Cambiar la clave NO sirve.', false];
     }
     return ['Error de correo no reconocido', 'Revisa el detalle técnico de abajo.', false];
 }
@@ -159,7 +215,7 @@ function correo_probar_conexion(): array {
     try {
         $ok = $mail->smtpConnect();
         $mail->smtpClose();
-        return $ok ? [true, 'Conexión e inicio de sesión correctos con ' . SMTP_USER . '.'] : [false, correo_detalle_error($mail, $respuestas)];
+        return $ok ? [true, 'Conexión e inicio de sesión correctos con ' . correo_servicio() . ' (' . SMTP_USER . ').'] : [false, correo_detalle_error($mail, $respuestas)];
     } catch (Throwable $e) {
         return [false, correo_detalle_error($mail, $respuestas, $e)];
     }

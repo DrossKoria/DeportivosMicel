@@ -40,5 +40,5 @@ eliminar devuelven `AFECTADAS`.
 - Base existente: phpMyAdmin → `deportivos_micel` → *Importar* → `sql/2026-12-procedimientos.sql`. Se puede reimportar.
 - `sql/deportivos_micel.sql` y `sql/produccion_limpia.sql` ya los traen al final.
 - Si faltan, el panel del administrador avisa cuántos hay de 30.
-- Prueba: `php tests/procedimientos_test.php` (40 pruebas sobre una base de prueba aparte).
-- La base publicada debe ser MySQL 8 o MariaDB: TiDB Cloud no admite procedimientos almacenados.
+- **Modo compatibilidad:** si la base no tiene los procedimientos (TiDB Cloud no los admite), `db_llamar()` lo detecta y ejecuta el mismo SQL desde PHP (`modelo/procedimientos_php.php`). `DB_PROCEDIMIENTOS=si|no` en `.env` fuerza un modo; vacío = automático.
+- La prueba corre los dos modos: `php tests/procedimientos_test.php` (41 pruebas en cada uno).

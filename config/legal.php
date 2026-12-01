@@ -9,10 +9,10 @@
 // comprador pueda identificar al vendedor: nombre o razon social, NIT/cedula, direccion,
 // telefono y correo.
 
-const LEGAL_RESPONSABLE = 'Juanita Millán Celis (Deportivos MICEL)';
+const LEGAL_RESPONSABLE = 'Deportivos MICEL';
 const LEGAL_IDENTIFICACION = 'NIT 51669309-8';
 const LEGAL_DIRECCION = 'Cl. 64 #23-28, Bogotá D.C., Colombia';
-const LEGAL_CORREO = 'cristianrom2003@gmail.com';
+const LEGAL_CORREO = 'soporte@deportivosmicel.com';
 const LEGAL_TELEFONO = '+57 310 5561242';  // tambien es el numero de WhatsApp de la tienda, facturas y reportes
 
 // Redes sociales: se muestran en el pie de pagina y en Soporte SOLO si las llenas (antes enlazaban a cuentas

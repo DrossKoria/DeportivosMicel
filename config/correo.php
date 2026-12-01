@@ -51,6 +51,9 @@ function enviar_correo(string $destino_correo, string $destino_nombre, string $a
     $mail = correo_nuevo_mailer($respuestas);
     try {
         $mail->setFrom(SMTP_FROM, SMTP_FROM_NOMBRE);
+        // Las respuestas de los clientes van al correo de la tienda, aunque Brevo cambie el remitente visible
+        // (lo hace con remitentes @gmail.com: los reemplaza por una direccion @brevosend.com).
+        $mail->addReplyTo(SMTP_FROM, SMTP_FROM_NOMBRE);
         $mail->addAddress($destino_correo, $destino_nombre);
  
         foreach ($adjuntos as $adj) {

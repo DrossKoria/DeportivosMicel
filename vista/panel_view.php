@@ -36,11 +36,12 @@ require __DIR__ . '/layout_top.php';
 
             <?php require_once __DIR__ . '/../modelo/contacto.php';
             $procs = es_administrador() ? db_procedimientos_instalados($conn) : DB_PROCEDIMIENTOS_ESPERADOS;
-            if ($procs < DB_PROCEDIMIENTOS_ESPERADOS): // sin ellos fallan los modulos de usuarios, productos, pedidos y PQRS ?>
-            <div role="alert" class="mb-4 flex items-start gap-3 rounded-xl border border-error/40 bg-error-container/50 px-4 py-3 text-sm text-on-surface">
-                <span class="material-symbols-outlined text-error" aria-hidden="true">database</span>
-                <p><b>Faltan procedimientos almacenados en la base de datos</b> (hay <?php echo (int)$procs; ?> de <?php echo DB_PROCEDIMIENTOS_ESPERADOS; ?>).
-                   Importa <code class="font-mono text-xs">sql/2026-12-procedimientos.sql</code> en phpMyAdmin; sin ellos no funcionan usuarios, productos, categorías, marcas, pedidos ni PQRS.</p>
+            if ($procs < DB_PROCEDIMIENTOS_ESPERADOS): // sin ellos la tienda usa el modo compatibilidad (mismo SQL desde PHP) ?>
+            <div role="status" class="mb-4 flex items-start gap-3 rounded-xl border border-secondary/40 bg-secondary-container/40 px-4 py-3 text-sm text-on-surface">
+                <span class="material-symbols-outlined text-secondary" aria-hidden="true">database</span>
+                <p><b>Modo compatibilidad:</b> la base de datos no tiene los procedimientos almacenados (hay <?php echo (int)$procs; ?> de <?php echo DB_PROCEDIMIENTOS_ESPERADOS; ?>).
+                   Es lo normal en TiDB Cloud, que no los admite: la tienda funciona igual ejecutando las mismas consultas desde PHP.
+                   En MySQL o XAMPP importa <code class="font-mono text-xs">sql/2026-12-procedimientos.sql</code> para usarlos.</p>
             </div>
             <?php endif;
             $legal_pendiente = es_administrador() ? legal_datos_pendientes() : [];

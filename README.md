@@ -134,7 +134,7 @@ prueba final) está en **PUBLICAR.md**.
 
 ## 11. Publicar en Render (base de datos aparte)
 
-Con el `Dockerfile` del proyecto, la base en un MySQL de la nube con procedimientos almacenados (`DB_SSL=true`) y las claves como
+Con el `Dockerfile` del proyecto, la base en TiDB Cloud o en un MySQL de la nube (`DB_SSL=true`) y las claves como
 variables de entorno. Paso a paso, límites del plan gratis y correo con Brevo en **RENDER.md**.
 
 ## 12. Procedimientos almacenados (Matriz CRUD)
@@ -142,4 +142,5 @@ variables de entorno. Paso a paso, límites del plan gratis y correo con Brevo e
 El CRUD de usuarios, productos, categorías, marcas, pedidos/envíos y PQRS se hace con 30 procedimientos almacenados
 (`sql/2026-12-procedimientos.sql`), llamados desde PHP con `db_llamar()` (`modelo/procedimientos.php`). La matriz
 completa está en **docs/MATRIZ_CRUD.md**. En una base existente: importa ese archivo en phpMyAdmin.
-Prueba: `php tests/procedimientos_test.php`.
+Prueba: `php tests/procedimientos_test.php`. En bases sin procedimientos (TiDB Cloud) la tienda usa sola el modo
+compatibilidad (`modelo/procedimientos_php.php`): el mismo SQL ejecutado desde PHP.

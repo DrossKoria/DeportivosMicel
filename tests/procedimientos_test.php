@@ -6,6 +6,18 @@
 
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 
+// Sin argumento corre los dos modos: con procedimientos (MySQL/MariaDB) y en modo compatibilidad PHP (TiDB).
+$MODO = $argv[1] ?? '';
+if ($MODO === '') {
+    $fallo = 0;
+    foreach (['procedimientos', 'php'] as $m) {
+        echo "== modo $m\n";
+        passthru(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(__FILE__) . ' ' . $m, $rc);
+        $fallo |= $rc;
+    }
+    exit($fallo ? 1 : 0);
+}
+
 require_once __DIR__ . '/../config/entorno.php';
 require_once __DIR__ . '/_sql.php';
 $_ENV['DB_NAME'] = env('DB_NAME', 'deportivos_micel') . '_proc_test';
@@ -17,6 +29,13 @@ $srv->query("CREATE DATABASE `{$_ENV['DB_NAME']}` CHARACTER SET utf8mb4 COLLATE 
 $srv->select_db($_ENV['DB_NAME']);
 $srv->set_charset('utf8mb4');
 sql_ejecutar_archivo($srv, __DIR__ . '/../sql/deportivos_micel.sql');
+if ($MODO === 'php') {
+    // Como en TiDB: la base no tiene procedimientos y la tienda debe detectarlo sola.
+    foreach ($srv->query("SELECT ROUTINE_NAME FROM information_schema.ROUTINES WHERE ROUTINE_SCHEMA = DATABASE()")->fetch_all() as [$r]) {
+        $srv->query("DROP PROCEDURE `$r`");
+    }
+}
+$_ENV['DB_PROCEDIMIENTOS'] = ''; // automatico
 $srv->close();
 
 require_once __DIR__ . '/../config/db.php'; // $conn apunta a la base de prueba y carga db_llamar()
@@ -31,7 +50,13 @@ function t(string $nombre, bool $cond): void {
 function uno(string $sql) { global $c; return $c->query($sql)->fetch_row()[0] ?? null; }
 function falla_con(callable $f): int { try { $f(); return 0; } catch (mysqli_sql_exception $e) { return $e->getCode(); } }
 
-t('estan los 30 procedimientos', db_procedimientos_instalados($c) === DB_PROCEDIMIENTOS_ESPERADOS);
+if ($MODO === 'php') {
+    t('sin procedimientos se activa el modo compatibilidad', db_procedimientos_instalados($c) === 0 && !db_usa_procedimientos($c));
+} else {
+    t('estan los 30 procedimientos y se usan', db_procedimientos_instalados($c) === DB_PROCEDIMIENTOS_ESPERADOS && db_usa_procedimientos($c));
+}
+require_once __DIR__ . '/../modelo/procedimientos_php.php';
+t('cada procedimiento tiene su version PHP', count(procedimientos_php()) === DB_PROCEDIMIENTOS_ESPERADOS);
 
 // ---------------- Usuarios ----------------
 $hash = password_hash('Prueba2026', PASSWORD_DEFAULT);

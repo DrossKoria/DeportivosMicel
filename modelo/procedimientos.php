@@ -7,11 +7,25 @@
 //   $n     = db_llamar_afectadas($conexion, 'sp_usuario_cambiar_estado', [$id, 0]);
 //
 // Los parametros viajan con una consulta preparada (CALL sp(?, ?, ...)): nunca se pegan al SQL.
+// Si la base no admite procedimientos (TiDB Cloud), se usa el modo compatibilidad de modelo/procedimientos_php.php.
 
 /** Ejecuta CALL $procedimiento(...) y devuelve las filas del primer resultado (o [] si no devuelve filas). */
 function db_llamar(mysqli $c, string $procedimiento, array $params = []): array {
     if (!preg_match('/^sp_[a-z_]+$/', $procedimiento)) {
         throw new InvalidArgumentException('Nombre de procedimiento no valido: ' . $procedimiento);
+    }
+    foreach ($params as $i => $v) {
+        if (is_bool($v)) { $params[$i] = (int)$v; }
+    }
+    $params = array_values($params);
+    if (!db_usa_procedimientos($c)) {
+        // Modo compatibilidad (TiDB y otras bases sin procedimientos): el mismo SQL, ejecutado desde PHP.
+        require_once __DIR__ . '/procedimientos_php.php';
+        $f = procedimientos_php()[$procedimiento] ?? null;
+        if ($f === null) {
+            throw new InvalidArgumentException('Procedimiento sin version PHP: ' . $procedimiento);
+        }
+        return $f($c, $params);
     }
     $marcas = implode(', ', array_fill(0, count($params), '?'));
     try {
@@ -24,9 +38,8 @@ function db_llamar(mysqli $c, string $procedimiento, array $params = []): array 
     }
     if ($params) {
         $tipos = '';
-        foreach ($params as $i => $p) {
-            if (is_bool($p)) { $params[$i] = (int)$p; $tipos .= 'i'; }
-            elseif (is_int($p)) { $tipos .= 'i'; }
+        foreach ($params as $p) {
+            if (is_int($p)) { $tipos .= 'i'; }
             elseif (is_float($p)) { $tipos .= 'd'; }
             else { $tipos .= 's'; } // texto y NULL
         }
@@ -64,3 +77,24 @@ function db_procedimientos_instalados(mysqli $c): int {
 }
 
 const DB_PROCEDIMIENTOS_ESPERADOS = 30;
+
+/**
+ * true = llamar los procedimientos almacenados (CALL); false = modo compatibilidad en PHP.
+ * DB_PROCEDIMIENTOS en .env: "si" los exige, "no" usa siempre PHP; vacio (lo normal) = automatico:
+ * si la base tiene los 30 procedimientos se usan, si no (por ejemplo TiDB Cloud) se usa PHP.
+ */
+function db_usa_procedimientos(mysqli $c): bool {
+    static $cache = [];
+    $k = spl_object_id($c);
+    if (!isset($cache[$k])) {
+        $modo = strtolower(trim((string)env('DB_PROCEDIMIENTOS', '')));
+        if (in_array($modo, ['si', 'sí', 'true', '1'], true)) {
+            $cache[$k] = true;
+        } elseif (in_array($modo, ['no', 'false', '0', 'php'], true)) {
+            $cache[$k] = false;
+        } else {
+            $cache[$k] = db_procedimientos_instalados($c) >= DB_PROCEDIMIENTOS_ESPERADOS;
+        }
+    }
+    return $cache[$k];
+}
