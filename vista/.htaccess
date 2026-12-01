@@ -1,0 +1,3 @@
+# Solo se incluyen desde las paginas: nunca se abren directo desde el navegador
+# (con display_errors de XAMPP mostraban avisos con la ruta completa del servidor).
+Require all denied

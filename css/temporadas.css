@@ -1,0 +1,315 @@
+/* css/temporadas.css -- ofertas y diseño de temporada de la TIENDA (modelo/temporadas.php).
+   La temporada activa llega como <html data-temporada="navidad">. Cada temporada:
+     1. cambia los colores de acento de la paleta (las mismas variables --c-* de tailwind.colores.js, en canales "R G B"),
+        asi todos los botones, enlaces y resaltados de la tienda toman el color sin tocar las paginas;
+     2. define --tp-* para la barra de aviso, el banner de inicio, las insignias de oferta y el adorno del banner.
+   Los colores de texto sobre fondo se eligieron con contraste de 4,5:1 o mas (WCAG AA), en claro y en oscuro.
+   El panel tambien carga este archivo solo para las muestras de temporadas.php ([data-muestra]). */
+
+/* ---------- Ofertas (con o sin temporada) ---------- */
+:root {
+    --tp-insignia-fondo: #c8102e; --tp-insignia-texto: #ffffff;   /* rojo de rebaja: 5,9:1 */
+    --tp-precio-oferta: #b3261e;                                 /* precio rebajado sobre blanco: 6,4:1 */
+}
+html.dark { --tp-precio-oferta: #ffb4ab; }
+.insignia-oferta { background: var(--tp-insignia-fondo); color: var(--tp-insignia-texto); letter-spacing: .02em; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+.precio-oferta-valor { color: var(--tp-precio-oferta) !important; }
+.aviso-oferta { background: color-mix(in srgb, var(--tp-insignia-fondo) 10%, transparent); color: rgb(var(--c-on-surface)); }
+.chip-ofertas { border-color: var(--tp-insignia-fondo); color: rgb(var(--c-on-surface)); background: rgb(var(--c-surface-container-lowest)); }
+.chip-ofertas:hover { background: color-mix(in srgb, var(--tp-insignia-fondo) 8%, rgb(var(--c-surface-container-lowest))); }
+.chip-ofertas.activo { background: var(--tp-insignia-fondo); color: var(--tp-insignia-texto); }
+.seccion-ofertas { background: color-mix(in srgb, var(--tp-insignia-fondo) 6%, rgb(var(--c-surface))); }
+
+/* ---------- Partes que solo aparecen con temporada ---------- */
+.barra-temporada { background: var(--tp-barra-fondo); color: var(--tp-barra-texto); }
+.barra-temporada a { color: inherit; }
+.hero-temporada-etiqueta { background: var(--tp-etiqueta-fondo); color: var(--tp-etiqueta-texto); }
+html[data-temporada] .hero-velo { background-image: var(--tp-hero) !important; }
+html[data-temporada] .hero-inicio .kinetic-accent::after { background-color: var(--tp-subrayado); }
+html[data-temporada] .boton-hero { background: var(--tp-boton-fondo); color: var(--tp-boton-texto); }
+html[data-temporada] .boton-hero:hover { background: #ffffff; color: #0b1120; }
+
+/* ---------- Black Friday: negro y amarillo ---------- */
+html[data-temporada="black_friday"] {
+    --c-primary: 24 24 27; --c-on-primary: 255 255 255; --c-surface-tint: 63 63 70;
+    --c-primary-container: 253 224 71; --c-on-primary-container: 24 24 27; --c-primary-fixed: 253 224 71;
+    --tp-barra-fondo: #000000; --tp-barra-texto: #fde047;
+    --tp-hero: linear-gradient(135deg, rgba(0,0,0,.94) 0%, rgba(24,24,27,.86) 55%, rgba(0,0,0,.94) 100%);
+    --tp-subrayado: #fde047; --tp-boton-fondo: #fde047; --tp-boton-texto: #000000;
+    --tp-etiqueta-fondo: #fde047; --tp-etiqueta-texto: #000000;
+    --tp-insignia-fondo: #000000; --tp-insignia-texto: #fde047;
+}
+html.dark[data-temporada="black_friday"] {
+    --c-primary: 253 224 71; --c-on-primary: 24 24 27; --c-surface-tint: 250 204 21;
+    --c-primary-container: 113 63 18; --c-on-primary-container: 254 240 138;
+    --tp-insignia-fondo: #fde047; --tp-insignia-texto: #000000;
+}
+html[data-temporada="black_friday"] .hero-adorno::before { /* franja de "precaucion" abajo */
+    content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 14px;
+    background: repeating-linear-gradient(-45deg, #fde047 0 18px, #000 18px 36px);
+}
+
+/* ---------- Halloween: naranja y morado ---------- */
+html[data-temporada="halloween"] {
+    --c-primary: 194 65 12; --c-on-primary: 255 255 255; --c-surface-tint: 154 52 18;
+    --c-primary-container: 255 237 213; --c-on-primary-container: 124 45 18; --c-primary-fixed: 251 146 60;
+    --tp-barra-fondo: #2e1065; --tp-barra-texto: #fed7aa;
+    --tp-hero: radial-gradient(circle at 78% 30%, rgba(251,146,60,.55) 0, rgba(251,146,60,.18) 14%, transparent 30%),
+               linear-gradient(135deg, rgba(46,16,101,.93) 0%, rgba(17,7,40,.88) 60%, rgba(0,0,0,.94) 100%);
+    --tp-subrayado: #fb923c; --tp-boton-fondo: #fb923c; --tp-boton-texto: #1c0a00;
+    --tp-etiqueta-fondo: #fb923c; --tp-etiqueta-texto: #1c0a00;
+    --tp-insignia-fondo: #c2410c; --tp-insignia-texto: #ffffff;
+}
+html.dark[data-temporada="halloween"] {
+    --c-primary: 251 146 60; --c-on-primary: 42 16 0; --c-surface-tint: 253 186 116;
+    --c-primary-container: 124 45 18; --c-on-primary-container: 255 237 213;
+    --tp-insignia-fondo: #fb923c; --tp-insignia-texto: #1c0a00;
+}
+
+/* ---------- Navidad: rojo y verde, con nieve ---------- */
+html[data-temporada="navidad"] {
+    --c-primary: 185 28 28; --c-on-primary: 255 255 255; --c-surface-tint: 153 27 27;
+    --c-primary-container: 254 226 226; --c-on-primary-container: 127 29 29; --c-primary-fixed: 254 202 202;
+    --tp-barra-fondo: #14532d; --tp-barra-texto: #ffffff;
+    --tp-hero: linear-gradient(135deg, rgba(20,83,45,.92) 0%, rgba(12,40,24,.88) 50%, rgba(127,29,29,.9) 100%);
+    --tp-subrayado: #fca5a5; --tp-boton-fondo: #ffffff; --tp-boton-texto: #7f1d1d;
+    --tp-etiqueta-fondo: #b91c1c; --tp-etiqueta-texto: #ffffff;
+    --tp-insignia-fondo: #b91c1c; --tp-insignia-texto: #ffffff;
+}
+html.dark[data-temporada="navidad"] {
+    --c-primary: 248 113 113; --c-on-primary: 69 10 10; --c-surface-tint: 252 165 165;
+    --c-primary-container: 127 29 29; --c-on-primary-container: 254 226 226;
+    --tp-insignia-fondo: #f87171; --tp-insignia-texto: #450a0a;
+}
+
+
+/* ---------- Amor y Amistad: fucsia ---------- */
+html[data-temporada="amor_amistad"] {
+    --c-primary: 190 24 93; --c-on-primary: 255 255 255; --c-surface-tint: 157 23 77;
+    --c-primary-container: 252 231 243; --c-on-primary-container: 131 24 67; --c-primary-fixed: 249 168 212;
+    --tp-barra-fondo: #831843; --tp-barra-texto: #ffffff;
+    --tp-hero: linear-gradient(135deg, rgba(80,7,36,.93) 0%, rgba(131,24,67,.85) 55%, rgba(30,6,20,.94) 100%);
+    --tp-subrayado: #f9a8d4; --tp-boton-fondo: #f9a8d4; --tp-boton-texto: #500724;
+    --tp-etiqueta-fondo: #f9a8d4; --tp-etiqueta-texto: #500724;
+    --tp-insignia-fondo: #be185d; --tp-insignia-texto: #ffffff;
+}
+html.dark[data-temporada="amor_amistad"] {
+    --c-primary: 244 114 182; --c-on-primary: 80 7 36; --c-surface-tint: 249 168 212;
+    --c-primary-container: 131 24 67; --c-on-primary-container: 252 231 243;
+    --tp-insignia-fondo: #f472b6; --tp-insignia-texto: #500724;
+}
+
+/* ---------- Dia de la Madre: lila ---------- */
+html[data-temporada="dia_madre"] {
+    --c-primary: 126 34 206; --c-on-primary: 255 255 255; --c-surface-tint: 107 33 168;
+    --c-primary-container: 243 232 255; --c-on-primary-container: 88 28 135; --c-primary-fixed: 216 180 254;
+    --tp-barra-fondo: #581c87; --tp-barra-texto: #ffffff;
+    --tp-hero: linear-gradient(135deg, rgba(59,7,100,.93) 0%, rgba(88,28,135,.84) 55%, rgba(20,6,36,.94) 100%);
+    --tp-subrayado: #d8b4fe; --tp-boton-fondo: #d8b4fe; --tp-boton-texto: #3b0764;
+    --tp-etiqueta-fondo: #d8b4fe; --tp-etiqueta-texto: #3b0764;
+    --tp-insignia-fondo: #7e22ce; --tp-insignia-texto: #ffffff;
+}
+html.dark[data-temporada="dia_madre"] {
+    --c-primary: 216 180 254; --c-on-primary: 59 7 100; --c-surface-tint: 233 213 255;
+    --c-primary-container: 88 28 135; --c-on-primary-container: 243 232 255;
+    --tp-insignia-fondo: #d8b4fe; --tp-insignia-texto: #3b0764;
+}
+
+/* ---------- Dia del Padre: azul ---------- */
+html[data-temporada="dia_padre"] {
+    --c-primary: 29 78 216; --c-on-primary: 255 255 255; --c-surface-tint: 30 64 175;
+    --c-primary-container: 219 234 254; --c-on-primary-container: 30 58 138; --c-primary-fixed: 147 197 253;
+    --tp-barra-fondo: #1e3a8a; --tp-barra-texto: #ffffff;
+    --tp-hero: linear-gradient(135deg, rgba(23,37,84,.93) 0%, rgba(30,58,138,.84) 55%, rgba(8,14,34,.94) 100%);
+    --tp-subrayado: #93c5fd; --tp-boton-fondo: #93c5fd; --tp-boton-texto: #172554;
+    --tp-etiqueta-fondo: #93c5fd; --tp-etiqueta-texto: #172554;
+    --tp-insignia-fondo: #1d4ed8; --tp-insignia-texto: #ffffff;
+}
+html.dark[data-temporada="dia_padre"] {
+    --c-primary: 147 197 253; --c-on-primary: 23 37 84; --c-surface-tint: 191 219 254;
+    --c-primary-container: 30 58 138; --c-on-primary-container: 219 234 254;
+    --tp-insignia-fondo: #93c5fd; --tp-insignia-texto: #172554;
+}
+
+
+/* ---------- Muestras del panel (temporadas.php) ---------- */
+.muestra-temporada { --m-fondo: #0b1120; --m-acento: #21feff; --m-texto-acento: #0b1120; --m-barra: #0b1120; --m-barra-texto: #fff;
+    font-family: Inter, sans-serif; color: #fff; }
+.muestra-barra { background: var(--m-barra); color: var(--m-barra-texto); font-size: 10px; font-weight: 700; text-align: center; padding: 3px; }
+.muestra-hero { position: relative; background: var(--m-fondo); padding: 14px 16px 16px; min-height: 112px; display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
+
+.muestra-hero b { font-size: 20px; line-height: 1.05; font-weight: 800; letter-spacing: -.02em; position: relative; z-index: 1; }
+.muestra-hero i { font-style: normal; color: var(--m-acento); }
+.muestra-etiqueta { align-self: flex-start; background: var(--m-acento); color: var(--m-texto-acento); font-size: 9px; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; position: relative; z-index: 1; }
+.muestra-boton { align-self: flex-start; background: var(--m-acento); color: var(--m-texto-acento); font-size: 10px; font-weight: 800; text-transform: uppercase; padding: 4px 10px; border-radius: 3px; position: relative; z-index: 1; }
+[data-muestra="black_friday"] { --m-fondo: linear-gradient(135deg, #000, #27272a); --m-acento: #fde047; --m-texto-acento: #000; --m-barra: #000; --m-barra-texto: #fde047; }
+[data-muestra="halloween"] { --m-fondo: radial-gradient(circle at 80% 30%, rgba(251,146,60,.6) 0, transparent 35%), linear-gradient(135deg, #2e1065, #000); --m-acento: #fb923c; --m-texto-acento: #1c0a00; --m-barra: #2e1065; --m-barra-texto: #fed7aa; }
+[data-muestra="navidad"] { --m-fondo: linear-gradient(135deg, #14532d, #7f1d1d); --m-acento: #fecaca; --m-texto-acento: #7f1d1d; --m-barra: #14532d; }
+[data-muestra="amor_amistad"] { --m-fondo: linear-gradient(135deg, #500724, #831843); --m-acento: #f9a8d4; --m-texto-acento: #500724; --m-barra: #831843; }
+[data-muestra="dia_madre"] { --m-fondo: linear-gradient(135deg, #3b0764, #581c87); --m-acento: #d8b4fe; --m-texto-acento: #3b0764; --m-barra: #581c87; }
+[data-muestra="dia_padre"] { --m-fondo: linear-gradient(135deg, #172554, #1e3a8a); --m-acento: #93c5fd; --m-texto-acento: #172554; --m-barra: #1e3a8a; }
+
+/* ---------- Logos de marcas (modelo/logos.php) ---------- */
+/* Boton de WhatsApp con el verde oscuro de la marca: el texto blanco queda a 7:1 (el verde claro #25D366 no llega a 4,5:1). */
+.boton-whatsapp { background: #075E54; color: #ffffff; }
+.boton-whatsapp:hover { background: #054C44; }
+.muestra-hero { background-image: var(--m-velo, none), var(--m-foto, none), var(--m-fondo); background-size: cover; background-position: center; }
+
+/* ---------- Banner de temporada: foto, collage de productos y particulas ---------- */
+.hero-foto-temporada { opacity: .62; }
+html[data-temporada] .hero-inicio:has(.hero-foto-temporada) .hero-velo { opacity: .82; }
+
+/* Collage: tres fotos reales de productos que flotan, a la derecha del texto (solo en pantallas grandes) */
+.hero-collage { display: none; }
+@media (min-width: 1024px) {
+    .hero-collage { display: block; position: absolute; right: 2rem; top: 50%; width: 390px; height: 380px; transform: translateY(-50%); }
+}
+.hc { position: absolute; width: 172px; padding: 10px 10px 12px; border-radius: 16px; background: #fff; color: #181c1e; text-decoration: none;
+      box-shadow: 0 18px 40px rgba(0,0,0,.45), 0 0 0 3px var(--tp-subrayado, #21feff); display: flex; flex-direction: column; gap: 4px;
+      animation: hc-flotar 6s ease-in-out infinite; transition: transform .25s ease, box-shadow .25s ease; }
+.hc:hover, .hc:focus-visible { animation-play-state: paused; transform: scale(1.06) rotate(0deg) !important; z-index: 5; outline: none;
+      box-shadow: 0 22px 50px rgba(0,0,0,.55), 0 0 0 4px var(--tp-subrayado, #21feff); }
+.hc-foto { display: block; height: 132px; border-radius: 10px; overflow: hidden; background: #fff; }
+.hc .insignia-oferta { position: absolute; top: 16px; left: 16px; }
+.hc-nombre { font-size: 13px; font-weight: 700; line-height: 1.2; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; }
+/* Las tarjetas del collage son blancas tambien en tema oscuro: el precio usa colores fijos para fondo blanco
+   (antes tomaba el rosado claro del tema oscuro, ~2:1, ilegible). Rojo solo si de verdad esta en oferta. */
+.hc-precio { font-size: 15px; font-weight: 800; color: #181c1e; white-space: nowrap; }
+.hc-precio-oferta { color: #b3261e; }
+.hc-1 { left: 0; top: 10px; --giro: -7deg; transform: rotate(-7deg); }
+.hc-2 { right: 0; top: 0; --giro: 6deg; transform: rotate(6deg); animation-delay: -2s; }
+.hc-3 { left: 100px; bottom: -6px; --giro: -2deg; transform: rotate(-2deg); animation-delay: -4s; }
+@keyframes hc-flotar { 0%, 100% { transform: translateY(0) rotate(var(--giro)); } 50% { transform: translateY(-14px) rotate(var(--giro)); } }
+
+/* Particulas: cada temporada les da forma, color y movimiento */
+.particula { position: absolute; top: -8%; left: var(--x); width: calc(10px * var(--tam)); height: calc(10px * var(--tam));
+    animation: particula-cae var(--dur) linear var(--ret) infinite; will-change: transform; }
+@keyframes particula-cae { from { transform: translateY(0) rotate(0); } to { transform: translateY(115vh) rotate(var(--giro)); } }
+@keyframes particula-sube { from { transform: translateY(0) scale(.6); opacity: 0; } 15% { opacity: 1; } to { transform: translateY(-110vh) scale(1.2); opacity: 0; } }
+@keyframes particula-vaiven { from { transform: translate(0, 0) rotate(0); } 50% { transform: translate(28px, 55vh) rotate(calc(var(--giro) / 2)); } to { transform: translate(-10px, 115vh) rotate(var(--giro)); } }
+
+html[data-temporada="navidad"] .particula { border-radius: 50%; background: #fff; opacity: .85; box-shadow: 0 0 6px rgba(255,255,255,.8); }
+html[data-temporada="black_friday"] .particula { width: calc(7px * var(--tam)); height: calc(14px * var(--tam)); border-radius: 2px; background: #fde047; opacity: .9; }
+html[data-temporada="black_friday"] .particula:nth-child(3n) { background: #ffffff; }
+html[data-temporada="halloween"] .particula { width: calc(12px * var(--tam)); height: calc(9px * var(--tam)); border-radius: 80% 0 80% 0; background: #f97316; opacity: .85;
+    animation-name: particula-vaiven; }
+html[data-temporada="halloween"] .particula:nth-child(3n) { background: #facc15; }
+html[data-temporada="halloween"] .particula:nth-child(4n) { background: #b45309; }
+html[data-temporada="amor_amistad"] .particula { top: auto; bottom: -5%; width: auto; height: auto; animation-name: particula-sube; opacity: .8; }
+html[data-temporada="amor_amistad"] .particula::before { content: "favorite"; font-family: 'Material Symbols Outlined'; font-feature-settings: 'liga';
+    font-variation-settings: 'FILL' 1; font-size: calc(22px * var(--tam)); color: #f9a8d4; }
+html[data-temporada="amor_amistad"] .particula:nth-child(3n)::before { color: #fb7185; }
+html[data-temporada="dia_madre"] .particula { width: calc(12px * var(--tam)); height: calc(8px * var(--tam)); border-radius: 80% 0 80% 0; background: #f0abfc; opacity: .85;
+    animation-name: particula-vaiven; }
+html[data-temporada="dia_madre"] .particula:nth-child(2n) { background: #d8b4fe; }
+html[data-temporada="dia_padre"] .particula { width: calc(8px * var(--tam)); height: calc(8px * var(--tam)); border-radius: 2px; background: #93c5fd; opacity: .8; }
+html[data-temporada="dia_padre"] .particula:nth-child(3n) { background: #ffffff; border-radius: 50%; }
+
+/* Brillo que cruza la insignia de oferta cada pocos segundos */
+.insignia-oferta { position: relative; overflow: hidden; }
+.insignia-oferta::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.55) 50%, transparent 70%);
+    transform: translateX(-120%); animation: insignia-brillo 3.8s ease-in-out infinite; }
+@keyframes insignia-brillo { 0%, 60% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
+
+/* Cuenta regresiva de las ofertas (js/ofertas.js) */
+.cuenta-atras { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; font-weight: 800; }
+.cuenta-atras-caja { background: var(--tp-insignia-fondo); color: var(--tp-insignia-texto); border-radius: 6px; padding: 2px 8px; }
+
+/* Quien prefiere menos movimiento (ajuste del sistema) no ve particulas ni animaciones decorativas */
+@media (prefers-reduced-motion: reduce) {
+    .particula { display: none; }
+    .hc { animation: none; }
+    .insignia-oferta::after { animation: none; display: none; }
+}
+
+/* ---------- Escenas ilustradas (cliente/includes/escenas/*.svg, dibujo original del proyecto) ---------- */
+.hero-escena svg { width: 100%; height: 100%; display: block; }
+.hero-inicio.con-escena .hero-velo { display: none; }
+@media (max-width: 767px) { .hero-escena .esc-personajes { opacity: .35; } .hero-escena::after { content: ''; position: absolute; inset: 0; background: rgba(0,0,0,.35); } }
+/* El texto del banner nunca queda tapado: en pantallas menores a 1024 px el letrero de la ilustracion (que cae justo
+   detras del titulo) no se muestra y las particulas se atenuan; en pantallas grandes, las particulas casi desaparecen
+   sobre la columna de texto (izquierda) y se ven completas sobre la ilustracion (derecha). */
+@media (max-width: 1023px) {
+    .hero-escena .neon { display: none; }
+    .hero-adorno { opacity: .3; }
+}
+@media (min-width: 1024px) {
+    .hero-adorno { -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,.2) 0, rgba(0,0,0,.2) 42%, #000 62%);
+                   mask-image: linear-gradient(90deg, rgba(0,0,0,.2) 0, rgba(0,0,0,.2) 42%, #000 62%); }
+}
+.escena .flota, .escena .balancea, .escena .vuela, .escena .aletea, .escena .columpio, .escena .rebota, .escena .gira,
+.escena .titila, .escena .brilla, .escena .neon, .escena .haz, .escena .alas, .escena .vuela-mariposa, .escena .sombra-flota, .escena .sombra-rebota, .escena .brilla-suave {
+    transform-box: fill-box; transform-origin: center; }
+.escena .flota { animation: esc-flota 5s ease-in-out infinite; }
+.escena .sombra-flota { animation: esc-sombra 5s ease-in-out infinite; }
+.escena .balancea { transform-origin: 50% 100%; animation: esc-balancea 4s ease-in-out infinite; }
+.escena .vuela { animation: esc-vuela 7s ease-in-out infinite; }
+.escena .aletea { animation: esc-aletea .35s ease-in-out infinite alternate; }
+.escena .titila { animation: esc-titila 2.4s ease-in-out infinite alternate; }
+.escena .brilla { animation: esc-brilla 2.2s ease-in-out infinite alternate; }
+.escena .brilla-suave { animation: esc-brilla-suave 3s ease-in-out infinite alternate; }
+.escena .neon { animation: esc-neon 4s linear infinite; }
+.escena .haz { transform-origin: 50% 100%; animation: esc-haz 7s ease-in-out infinite alternate; }
+.escena .columpio { transform-origin: 50% 0; animation: esc-columpio 3.2s ease-in-out infinite alternate; }
+.escena .rebota { animation: esc-rebota 1.3s cubic-bezier(.45,0,.55,1) infinite; }
+.escena .sombra-rebota { animation: esc-sombra-rebota 1.3s cubic-bezier(.45,0,.55,1) infinite; }
+.escena .gira { animation: esc-gira 2.6s linear infinite; }
+.escena .alas { animation: esc-alas .3s ease-in-out infinite alternate; }
+.escena .vuela-mariposa { animation: esc-mariposa 9s ease-in-out infinite; }
+@keyframes esc-flota { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-22px) rotate(2deg); } }
+@keyframes esc-sombra { 0%, 100% { transform: scaleX(1); opacity: .45; } 50% { transform: scaleX(.75); opacity: .25; } }
+@keyframes esc-balancea { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@keyframes esc-vuela { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(40px, -18px); } 50% { transform: translate(80px, 6px); } 75% { transform: translate(30px, 20px); } }
+@keyframes esc-aletea { from { transform: scaleY(1); } to { transform: scaleY(.55); } }
+@keyframes esc-titila { from { opacity: 1; } to { opacity: .25; } }
+@keyframes esc-brilla { from { opacity: .65; } to { opacity: 1; } }
+@keyframes esc-brilla-suave { from { filter: brightness(1); } to { filter: brightness(1.25); } }
+@keyframes esc-neon { 0%, 18%, 22%, 62%, 66%, 100% { opacity: 1; } 20%, 64% { opacity: .35; } }
+@keyframes esc-haz { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
+@keyframes esc-columpio { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+@keyframes esc-rebota { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-120px); } }
+@keyframes esc-sombra-rebota { 0%, 100% { transform: scaleX(1); opacity: .5; } 50% { transform: scaleX(.5); opacity: .2; } }
+@keyframes esc-gira { to { transform: rotate(360deg); } }
+@keyframes esc-alas { from { transform: scaleX(1); } to { transform: scaleX(.35); } }
+@keyframes esc-mariposa { 0%, 100% { transform: translate(0, 0) rotate(-8deg); } 30% { transform: translate(60px, -40px) rotate(6deg); } 60% { transform: translate(120px, 10px) rotate(-4deg); } 80% { transform: translate(50px, 30px) rotate(4deg); } }
+@media (prefers-reduced-motion: reduce) { .escena * { animation: none !important; } }
+
+/* ---------- Tipografia de cada temporada (css/fonts/temporadas/, licencias libres) ---------- */
+@font-face { font-family: 'Creepster'; font-weight: 400; font-display: swap; src: url(fonts/temporadas/creepster-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Mountains of Christmas'; font-weight: 700; font-display: swap; src: url(fonts/temporadas/mountains-of-christmas-latin-700-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Bungee'; font-weight: 400; font-display: swap; src: url(fonts/temporadas/bungee-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Pacifico'; font-weight: 400; font-display: swap; src: url(fonts/temporadas/pacifico-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Dancing Script'; font-weight: 700; font-display: swap; src: url(fonts/temporadas/dancing-script-latin-700-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Bebas Neue'; font-weight: 400; font-display: swap; src: url(fonts/temporadas/bebas-neue-latin-400-normal.woff2) format('woff2'); }
+html[data-temporada] .titulo-hero { letter-spacing: 0; line-height: 1.05; }
+html[data-temporada="halloween"] .titulo-hero { font-family: 'Creepster', Inter, sans-serif; font-weight: 400; font-size: clamp(44px, 6vw, 76px); letter-spacing: .02em;
+    color: #fb923c; text-shadow: 0 4px 0 #3b0764, 0 0 24px rgba(251,146,60,.45); }
+html[data-temporada="halloween"] .titulo-hero .kinetic-accent { color: #fde047; }
+html[data-temporada="navidad"] .titulo-hero { font-family: 'Mountains of Christmas', Inter, serif; font-weight: 700; font-size: clamp(46px, 6vw, 78px); text-shadow: 0 3px 0 #7f1d1d; }
+html[data-temporada="black_friday"] .titulo-hero { font-family: 'Bungee', Inter, sans-serif; font-weight: 400; text-transform: uppercase; font-size: clamp(40px, 5.4vw, 66px); }
+html[data-temporada="amor_amistad"] .titulo-hero { font-family: 'Pacifico', Inter, cursive; font-weight: 400; font-size: clamp(40px, 5.2vw, 64px); line-height: 1.25; }
+html[data-temporada="dia_madre"] .titulo-hero { font-family: 'Dancing Script', Inter, cursive; font-weight: 700; font-size: clamp(48px, 6.4vw, 80px); line-height: 1.1; }
+html[data-temporada="dia_padre"] .titulo-hero { font-family: 'Bebas Neue', Inter, sans-serif; font-weight: 400; text-transform: uppercase; font-size: clamp(54px, 7vw, 92px); letter-spacing: .03em; line-height: .95; }
+html[data-temporada="amor_amistad"] .titulo-hero .kinetic-accent::after, html[data-temporada="dia_madre"] .titulo-hero .kinetic-accent::after,
+html[data-temporada="halloween"] .titulo-hero .kinetic-accent::after, html[data-temporada="navidad"] .titulo-hero .kinetic-accent::after { display: none; }
+
+/* Muestras del panel: la misma ilustracion de la tienda, en chiquito */
+.muestra-hero .escena { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+.muestra-hero .escena .esc-personajes { opacity: 1; }
+
+/* ---------- Carrito y "Finaliza tu compra" (cliente/includes/pago_vista.php) ---------- */
+.barra-envio { background: linear-gradient(90deg, rgb(var(--c-tertiary)), #22c55e); }
+.medio-pago:has(:checked) { background: color-mix(in srgb, rgb(var(--c-primary)) 6%, transparent); }
+.cargando-compra { position: relative; width: 96px; height: 96px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    background: color-mix(in srgb, rgb(var(--c-primary)) 12%, transparent); color: rgb(var(--c-primary)); }
+.cargando-compra::before { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 4px solid transparent;
+    border-top-color: rgb(var(--c-primary)); border-right-color: rgb(var(--c-primary)); animation: cargando-gira 1s linear infinite; }
+.cargando-compra .material-symbols-outlined { font-size: 44px; animation: cargando-salta 1.2s ease-in-out infinite; }
+.cargando-barra { width: 40%; background: rgb(var(--c-primary)); animation: cargando-avanza 1.4s ease-in-out infinite; }
+@keyframes cargando-gira { to { transform: rotate(360deg); } }
+@keyframes cargando-salta { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes cargando-avanza { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+@media (prefers-reduced-motion: reduce) { .cargando-compra::before, .cargando-compra .material-symbols-outlined, .cargando-barra { animation-duration: 4s; } }
+
+/* Temporada sin ninguna oferta vigente: el letrero de OFERTAS de la ilustracion no se muestra (no se promete lo que no hay). */
+.hero-inicio.sin-ofertas .neon { display: none; }

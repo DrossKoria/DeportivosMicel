@@ -1,0 +1,53 @@
+# =============================================================================
+# Lo que NUNCA debe subirse a GitHub (secretos, datos de clientes, basura local)
+# =============================================================================
+
+# --- Secretos: claves de la base, del correo y de Wompi ---
+.env
+.env.*
+!.env.example
+!.env.produccion.example
+*.pem
+!config/ca.pem
+*.key
+*.crt
+*.p12
+
+# --- Datos de clientes y archivos que genera la tienda ---
+storage/facturas/*
+!storage/facturas/.gitkeep
+storage/respaldos/
+storage/logs/*
+!storage/logs/.gitkeep
+cron/.ultima_verificacion_pagos_vencidos
+*.log
+
+# Imágenes que el administrador sube desde el panel (temporadas)
+img/temporadas/*
+!img/temporadas/LEEME.txt
+
+# --- Copias y exportaciones de la base (pueden traer correos, cédulas y contraseñas) ---
+# Los .sql del proyecto viven en sql/; cualquier exportación suelta en otra parte se ignora.
+/*.sql
+*.sql.gz
+*.sql.zip
+*.bak
+*.dump
+
+# --- Paquetes y entregas ---
+*.zip
+*.rar
+*.7z
+*.tar.gz
+
+# --- Dependencias que se instalan solas ---
+node_modules/
+
+# --- Sistema operativo y editores ---
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*~

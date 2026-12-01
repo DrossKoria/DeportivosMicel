@@ -1,0 +1,18 @@
+LOGOS DE MARCAS (metodos de pago y redes sociales)
+==================================================
+La tienda busca aqui el logo de cada metodo de pago y red social. Si encuentra el archivo, muestra el logo;
+si no, muestra un icono generico con el nombre (asi nada se rompe).
+
+Nombres que busca (puede ser .svg, .png o .webp):
+  nequi       -> metodo de pago "Nequi"
+  daviplata   -> metodo de pago "Daviplata"
+  pse         -> metodo de pago "PSE"
+  bre-b       -> metodo de pago "Bre-B"
+  visa, mastercard -> metodo "Tarjeta"
+  whatsapp, instagram, facebook -> contacto y redes (version "-blanco" para el pie de pagina oscuro)
+
+Ya vienen todos:
+  whatsapp, instagram, facebook, visa, mastercard -> Simple Icons (https://simpleicons.org, CC0)
+  nequi, daviplata, pse, bre-b                    -> archivos de logo entregados por el equipo (nov. 2026)
+Para cambiar uno, reemplace el archivo con el mismo nombre. Use el logo oficial tal como lo entrega la marca,
+sin cambiar colores ni proporciones.

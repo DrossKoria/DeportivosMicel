@@ -1,0 +1,4 @@
+# Las librerias PHP se cargan con require desde la tienda; nunca se abren desde el navegador.
+<FilesMatch "\.php$">
+    Require all denied
+</FilesMatch>

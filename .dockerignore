@@ -1,0 +1,17 @@
+# Lo que NO entra a la imagen de Docker (Render)
+.git
+.env
+.env.*
+!.env.example
+!.env.produccion.example
+node_modules
+tests
+herramientas
+storage/facturas/*.pdf
+storage/respaldos
+storage/logs/*.log
+cron/.ultima_verificacion_pagos_vencidos
+*.zip
+*.sql.gz
+Dockerfile
+.dockerignore

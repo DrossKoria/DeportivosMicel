@@ -1,0 +1,8 @@
+Fuentes de los titulos de temporada (css/temporadas.css). Todas son libres para uso comercial y web.
+Se descargaron del paquete @fontsource de cada una (https://fontsource.org).
+  Creepster (Halloween)               - SIL Open Font License 1.1
+  Mountains of Christmas (Navidad)    - Apache License 2.0
+  Bungee (Black Friday)               - SIL Open Font License 1.1
+  Pacifico (Amor y Amistad)           - SIL Open Font License 1.1
+  Dancing Script (Dia de la Madre)    - SIL Open Font License 1.1
+  Bebas Neue (Dia del Padre)          - SIL Open Font License 1.1

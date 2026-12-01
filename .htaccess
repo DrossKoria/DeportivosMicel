@@ -1,0 +1,11 @@
+# Bloquea el acceso por navegador a archivos que jamas deben verse (secretos,
+# scripts SQL y datos privados). Requiere Apache 2.4 (el de XAMPP).
+<FilesMatch "^\.(env|git|htaccess)">
+    Require all denied
+</FilesMatch>
+<FilesMatch "\.(env|sql|log|md)$">
+    Require all denied
+</FilesMatch>
+<IfModule mod_autoindex.c>
+    Options -Indexes
+</IfModule>

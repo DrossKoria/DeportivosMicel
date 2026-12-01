@@ -1,0 +1,605 @@
+/* ===================================================================
+   Deportivos MICEL — Login "dark card"
+   =================================================================== */
+
+:root {
+    /* Texto secundario sobre el fondo #100c1d: 60 % de blanco da ~7:1 (antes 32 % = 2,8:1, ilegible con poco brillo). */
+    --color-primary: rgb(255 255 255 / 85%);
+    --color-muted: rgb(255 255 255 / 60%);
+    /* Colores del Manual de Identidad: Cian Neon (acento sobre fondo oscuro), Marino Principal y Naranja Alerta.
+       Antes eran el azul y violeta de una plantilla (#4e73df / #7c5cff), ajenos a la marca. */
+    --micel-blue: #00D1FF;
+    --micel-blue-dark: #00A6CC;
+    --micel-violet: #1A2B56;
+    --micel-naranja: #FF6B00;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body.auth-modern {
+    min-height: 100vh;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #17141f;
+    font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    overflow-y: auto; 
+    padding: 60px 15px; /* Ajustado el colchón para que respire al hacer scroll */
+    position: relative; /* OBLIGATORIO: Base para estructurar el fondo en capas */
+}
+
+/* ─── NUEVO: CAPA 1 - PROYECCIÓN DE LA IMAGEN EN BLUR ─── */
+/* Capa 1: La imagen de fondo (Cargada directamente desde CSS) */
+body.auth-modern::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -2;
+    
+    /* ─── CORREGIDO: ".. /" sale de la carpeta css y entra a img ─── */
+    background-image: url('../img/babasaheb.jpg'); 
+    
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    filter: blur(0px); /* Tu nivel de nitidez actual */
+    transform: scale(1.02); 
+    image-rendering: -webkit-optimize-contrast;
+    image-rendering: crisp-edges;               
+}
+
+
+/* ─── NUEVO: CAPA 2 - FILTRO OSCURO SEMITRANSPARENTE ─── */
+body.auth-modern::after {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    
+    /* ─── CAMBIADO A GRADIENTE RADIAL PARA OSCURECER LOS CONTORNOS ─── */
+    /* El primer color (45% de opacidad) va en el centro; el segundo (#120f18) va hacia los bordes externos */
+    background: radial-gradient(circle, rgba(17, 15, 26, 0.2) 20%, rgba(10, 8, 14)100%);
+}
+
+.auth-card {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 380px;
+    padding: 64px 32px 48px;
+    border-radius: 40px; 
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    background: linear-gradient(180deg, #100c1d 0%, #0f0b1d 100%);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+    overflow: hidden; 
+}
+
+.auth-volver-tienda {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 0;
+    margin-bottom: 14px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--color-muted);
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.auth-volver-tienda:hover {
+    color: var(--color-primary);
+}
+
+.auth-card .auth-logo {
+    width: 150px;         /* Aumentado de 84px a 95px para que tenga más presencia */
+    margin: 8px 0 32px;  /* Ajustado el margen inferior para equilibrar el tamaño */
+    position: relative;
+    z-index: 1;
+
+    /* ─── FILTROS DE ILUMINACIÓN Y NITIDEZ ─── */
+    filter: drop-shadow(0 0 14px rgb(0 209 255 / 28%));
+    
+    /* Suavizado de bordes para evitar que el logo se vea pixelado en pantallas HD */
+    image-rendering: -webkit-optimize-contrast;
+}
+
+.auth-card h1 {
+    position: relative;
+    z-index: 1;
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0 0 4px;
+    color: #fff;
+}
+
+.auth-card .auth-subtitle {
+    position: relative;
+    z-index: 1;
+    font-size: 13px;
+    font-weight: 500;
+    margin: 0 0 36px;
+    color: var(--color-muted);
+}
+
+/* --- CORRECCIÓN DEFINITIVA: Olas con margen de seguridad anti-cortes --- */
+.auth-waves {
+    position: absolute;
+    z-index: -1;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 220px;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.auth-waves .wave-layer {
+    position: absolute;
+    bottom: 0;
+    left: 50%; 
+    width: 100%;
+    height: 100%;
+    display: block;
+    transform-origin: bottom center;
+}
+
+.wave-layer.layer-1 {
+    animation: wave-swell-1 8s ease-in-out infinite;
+    opacity: 0.35;
+    transform: translateX(-50%) scaleX(1.2);
+}
+
+.wave-layer.layer-2 {
+    animation: wave-swell-2 6s ease-in-out infinite;
+    opacity: 0.55;
+    bottom: -8px;
+    transform: translateX(-50%) scaleX(1.2);
+}
+
+.wave-layer.layer-3 {
+    animation: wave-swell-3 4.5s ease-in-out infinite;
+    opacity: 0.95;
+    bottom: -14px;
+    transform: translateX(-50%) scaleX(1.2);
+}
+
+@keyframes wave-swell-1 {
+    0%, 100% { transform: translateX(-50%) scaleX(1.2) scaleY(1) rotate(0deg); }
+    50% { transform: translateX(-50%) scaleX(1.2) scaleY(1.12) rotate(0.6deg); }
+}
+
+@keyframes wave-swell-2 {
+    0%, 100% { transform: translateX(-50%) scaleX(1.2) scaleY(1.05) rotate(0deg); }
+    50% { transform: translateX(-50%) scaleX(1.2) scaleY(0.92) rotate(-0.8deg); }
+}
+
+@keyframes wave-swell-3 {
+    0%, 100% { transform: translateX(-50%) scaleX(1.2) scaleY(0.95) rotate(0deg); }
+    50% { transform: translateX(-50%) scaleX(1.2) scaleY(1.15) rotate(0.8deg); }
+}
+
+/* --- Alerta de Error --- */
+.auth-card .auth-alert {
+    width: 100%;
+    margin: -12px 0 24px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: rgba(231, 74, 59, 0.15);
+    border: 1px solid rgba(231, 74, 59, 0.35);
+    color: #ff9c92;
+    font-size: 12.5px;
+    text-align: left;
+}
+
+.auth-card form {
+    display: grid;
+    gap: 22px;
+    width: 100%;
+    margin-bottom: 28px;
+}
+
+.auth-card input,
+.auth-card select,
+.auth-card button {
+    height: 52px;
+    font-family: inherit;
+    font-size: 15px;
+    padding: 0 16px;
+    border: 0;
+}
+
+/* Aviso en vivo bajo un campo (p. ej. nombre con numeros en el registro) */
+.auth-textbox .auth-field-error {
+    position: absolute;
+    left: 4px;
+    top: 100%;
+    margin-top: 3px;
+    font-size: 12px;
+    line-height: 1.2;
+    color: #ff9c92;
+    text-align: left;
+}
+
+.auth-textbox .auth-field-error[hidden] {
+    display: none;
+}
+
+.auth-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    width: 100%;
+}
+
+.auth-textbox {
+    position: relative;
+    text-align: left;
+}
+
+.auth-textbox label,
+.auth-textbox input,
+.auth-textbox select {
+    transition: 0.25s;
+}
+
+.auth-textbox i {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    translate: 0 -50%;
+    font-size: 16px;
+    color: var(--micel-blue);
+    width: 18px;
+    text-align: center;
+}
+
+.auth-textbox label {
+    position: absolute;
+    top: 50%;
+    left: 32px;
+    translate: 0 -50%;
+    transform-origin: 0 50%;
+    pointer-events: none;
+    color: var(--color-muted);
+    font-size: 15px;
+    white-space: nowrap; /* en las columnas angostas ("Repetir contraseña") no se parte sobre el icono */
+}
+
+.auth-textbox input,
+.auth-textbox select {
+    width: 100%;
+    padding-left: 32px;
+    background: transparent;
+    color: #fff;
+    /* 45 % de blanco: la linea del campo se distingue del fondo (antes 12 %, ~1,3:1; WCAG 1.4.11 pide 3:1). */
+    border-bottom: 1px solid rgb(255 255 255 / 45%);
+    border-radius: 0;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    cursor: pointer;
+}
+
+.auth-textbox input:focus,
+.auth-textbox select:focus {
+    outline: none;
+    border-color: var(--micel-blue);
+    /* Foco visible para quien navega con teclado: linea cian de 2 px (antes 1 px azul casi invisible). */
+    box-shadow: inset 0 -2px 0 var(--micel-blue);
+}
+
+.auth-textbox select option {
+    background-color: #1c1829;
+    color: #fff;
+}
+
+.auth-textbox input:is(:focus, :not(:placeholder-shown)) ~ label,
+.auth-textbox select:focus ~ label,
+.auth-textbox select:not([value=""]):valid ~ label {
+    scale: 0.72;
+    translate: -28px -34px;
+    color: var(--micel-blue);
+}
+
+/* --- BOTÓN SUBMIT --- */
+.auth-card button[type="submit"] {
+    position: relative;
+    /* Accion principal con el Cian de la marca y texto Marino (contraste ~8:1); antes era un gris al 6 % que
+       parecia un boton deshabilitado. */
+    color: #1A2B56;
+    font-weight: 700;
+    background: var(--micel-blue);
+    border-radius: 14px;
+    transition: 0.25s;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.auth-card button[type="submit"]:hover {
+    background: #4DE0FF;
+}
+.auth-card button[type="submit"]:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+}
+
+.auth-card button[type="submit"] span,
+.auth-card button[type="submit"] i.arrow {
+    transition: 0.25s ease-in-out;
+    display: inline-block;
+}
+
+.auth-card button[type="submit"] i.arrow {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    translate: 20px -50%;
+    opacity: 0;
+    font-size: 15px;
+}
+
+.auth-card button[type="submit"]:hover span {
+    translate: -12px 0;
+}
+
+.auth-card button[type="submit"]:hover i.arrow {
+    opacity: 1;
+    translate: 54px -50%;
+}
+
+/* --- Enlaces y Footer --- */
+.auth-card>a {
+    display: inline-block;
+    color: rgb(255 255 255 / 65%);
+    padding: 4px 2px; /* area de toque de al menos 24 px de alto */
+    margin-bottom: 4px;
+    font-size: 13.5px;
+    text-decoration: none;
+}
+
+.auth-card>a:hover {
+    color: #fff;
+    text-decoration: underline;
+}
+
+.auth-card>p.auth-footer {
+    margin: 52px 8px 0;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: rgb(255 255 255 / 75%);
+    position: relative;
+}
+
+.auth-card>p.auth-footer a {
+    color: rgb(255 255 255 / 92%);
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+/* ===================================================================
+   Personalización Completada de la Barra de Desplazamiento Global
+   =================================================================== */
+
+/* Configuración para navegadores Chrome, Edge, Brave y Safari */
+html::-webkit-scrollbar {
+    width: 10px; /* Grosor de la barra */
+}
+
+html::-webkit-scrollbar-track {
+    background: #17141f; /* Combina perfectamente con tu fondo oscuro exterior */
+}
+
+html::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.15); /* Color de la barrita */
+    border-radius: 10px;
+    border: 2px solid #17141f; /* Margen transparente simulado */
+}
+
+html::-webkit-scrollbar-thumb:hover {
+    background: var(--micel-blue); /* Brilla con el azul corporativo al pasar el mouse */
+}
+
+html::-webkit-scrollbar-thumb:active {
+    background: var(--micel-blue-dark); /* Se oscurece al mantener el click */
+}
+
+/* Configuración para Firefox */
+html {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.15) #17141f;
+}
+
+/* ===================================================================
+   Botones de Redes Sociales para la Barra Lateral (SB Admin 2)
+   =================================================================== */
+
+/* Contenedor flexible que centra los elementos horizontalmente abajo */
+.sidebar-social-box {
+    display: flex !important;
+    flex-direction: row !important;  /* Forzar fila de izquierda a derecha */
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 14px !important;            /* Separación uniforme entre cada círculo */
+    width: 100% !important;
+    padding: 0 15px !important;
+    margin: 30px 0 20px !important;  /* Espacio arriba y abajo para que respire */
+}
+
+/* Diseño de botones circulares e independientes */
+.sidebar-social-box .social-btn {
+    width: 36px !important;
+    height: 36px !important;
+    max-width: 36px !important;
+    max-height: 36px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 50% !important;   /* Círculo perfecto */
+    color: #ffffff !important;       /* Fuerza que el icono sea blanco siempre */
+    font-size: 16px !important;
+    text-decoration: none !important;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25) !important;
+    transition: transform 0.2s ease-in-out !important;
+}
+
+/* Colores de fondo reales e intensos para que no se vean transparentes */
+.sidebar-social-box .btn-wa {
+    background-color: #25d366 !important;
+}
+
+.sidebar-social-box .btn-ig {
+    background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%) !important;
+}
+
+.sidebar-social-box .btn-fb {
+    background-color: #1877f2 !important;
+}
+
+/* Efecto hover interactivo al pasar el mouse */
+.sidebar-social-box .social-btn:hover {
+    transform: scale(1.15) !important; /* El botón se infla levemente */
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4) !important;
+    color: #ffffff !important;
+}
+
+/* Ocultar las redes automáticamente si el usuario colapsa el menú con la flecha */
+.sidebar.toggled .sidebar-social-box {
+    display: none !important;
+}
+
+/* Boton "mostrar/ocultar contraseña" dentro de un .auth-textbox */
+.auth-textbox.tiene-toggle input {
+    padding-right: 30px;
+}
+
+.toggle-password {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    translate: 0 -50%;
+    background: none;
+    border: none;
+    padding: 4px;
+    margin: 0;
+    cursor: pointer;
+    color: var(--color-muted);
+    display: none; /* oculto hasta que el campo tenga texto (ver .con-texto) */
+    align-items: center;
+    justify-content: center;
+}
+
+.toggle-password.con-texto {
+    display: flex;
+}
+
+.toggle-password:hover {
+    color: var(--micel-blue);
+}
+
+.toggle-password svg {
+    width: 18px;
+    height: 18px;
+}
+
+.toggle-password .icono-ojo-cerrado {
+    display: none;
+}
+
+.toggle-password.mostrando .icono-ojo-abierto {
+    display: none;
+}
+
+.toggle-password.mostrando .icono-ojo-cerrado {
+    display: block;
+}
+
+/* Aviso de validacion bajo una fila completa (mensajes largos que no caben bajo una columna de media anchura) */
+.auth-field-error-fila {
+    display: block;
+    width: 100%;
+    margin: -6px 0 10px;
+    font-size: 12px;
+    line-height: 1.3;
+    color: #ff9c92;
+    text-align: left;
+}
+.auth-field-error-fila[hidden] {
+    display: none;
+}
+/* El formulario usa gap: 22px; dos avisos seguidos (p. ej. tipo y numero de documento) se acercan. */
+.auth-field-error-fila:not([hidden]) + .auth-field-error-fila:not([hidden]) {
+    margin-top: -24px;
+}
+.auth-textbox select.micel-invalido,
+.auth-textbox input.micel-invalido {
+    box-shadow: none;
+}
+
+/* Casillas de autorizacion (registro): tratamiento de datos y representante legal */
+.auth-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: -6px 0 0;
+    font-size: 12px;
+    line-height: 1.45;
+    color: rgb(255 255 255 / 80%);
+    text-align: left;
+    cursor: pointer;
+}
+.auth-check[hidden] { display: none; }
+/* Casilla propia (no la blanca del navegador): vidrio oscuro como los campos y, marcada, el degradado cian de la marca. */
+.auth-check input {
+    flex: 0 0 auto;
+    appearance: none;
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    padding: 0; /* .auth-card input le pone 16px a los lados y la estiraba */
+    box-sizing: border-box;
+    border: 1.5px solid rgb(255 255 255 / 30%);
+    border-radius: 6px;
+    background: rgb(255 255 255 / 6%) center / 12px 12px no-repeat;
+    cursor: pointer;
+    transition: background-color .2s, border-color .2s, box-shadow .2s;
+}
+.auth-check:hover input { border-color: var(--micel-blue); }
+.auth-check input:checked {
+    border-color: transparent;
+    background-color: var(--micel-blue-dark);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2l2.3 2.3 4.7-4.9' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"),
+                      linear-gradient(135deg, var(--micel-blue), var(--micel-blue-dark));
+    background-size: 12px 12px, 100% 100%;
+    box-shadow: 0 0 12px rgb(0 209 255 / 40%);
+}
+.auth-check input:focus-visible { outline: none; box-shadow: 0 0 0 3px rgb(0 209 255 / 55%); }
+.auth-check input[aria-invalid="true"] { border-color: #ff8a80; }
+.auth-check a { color: #fff; font-weight: 600; text-decoration: underline; }
+.auth-card>p.auth-legal { margin: 10px 8px 0; font-size: 12px; color: rgb(255 255 255 / 70%); position: relative; }
+.auth-card>p.auth-legal a { color: rgb(255 255 255 / 85%); text-decoration: underline; }
+
+/* Quien pidio "reducir movimiento" en su sistema ve las olas quietas (son decoracion, no informan nada). */
+@media (prefers-reduced-motion: reduce) {
+    .wave-layer.layer-1, .wave-layer.layer-2, .wave-layer.layer-3 { animation: none; } /* misma especificidad que las reglas que las animan */
+    .auth-card button[type="submit"] span, .auth-card button[type="submit"] i.arrow { transition: none; }
+}
